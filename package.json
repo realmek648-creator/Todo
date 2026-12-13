@@ -1,0 +1,13 @@
+{
+  "name": "fluent-todo-app",
+  "version": "1.0.0",
+  "description": "Microsoft To Do inspired task & focus manager",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

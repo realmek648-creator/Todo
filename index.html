@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To Do — Fluent Task & Focus Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Task lists navigation">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="#2564CF"/>
+              <path d="M7.5 12.5L10.5 15.5L16.5 9" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="brand-title">To Do</span>
+          <button type="button" class="icon-btn" id="compactBtn" aria-label="Toggle compact view" title="Toggle compact density">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <line x1="3" y1="14" x2="21" y2="14"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="shortcutsBtn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="statsBtn" aria-label="View productivity stats" title="Productivity Stats">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark/light theme">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="backupBtn" aria-label="Export or import data" title="Backup & Export (JSON / CSV)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn mobile-only" id="closeSidebarBtn" aria-label="Close navigation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Instant Search Bar -->
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search tasks or #tags... (/)"
+            aria-label="Search tasks across all lists"
+            autocomplete="off"
+          />
+          <button type="button" class="search-clear hidden" id="clearSearchBtn" aria-label="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Smart Lists -->
+      <nav class="nav-section" aria-label="Smart lists">
+        <ul class="nav-list" id="smartListsNav"></ul>
+      </nav>
+
+      <div class="sidebar-divider" role="separator"></div>
+
+      <!-- Custom Lists -->
+      <nav class="nav-section nav-section-scroll" aria-label="Custom lists">
+        <ul class="nav-list" id="customListsNav"></ul>
+        <!-- Tags Filter Section -->
+        <div class="sidebar-tags-wrap hidden" id="sidebarTagsWrap">
+          <div class="sidebar-section-label">Tags</div>
+          <div class="sidebar-tags-list" id="sidebarTagsList"></div>
+        </div>
+      </nav>
+
+      <!-- Add New List Form -->
+      <div class="sidebar-footer">
+        <form class="new-list-form" id="newListForm">
+          <div class="new-list-input-wrap">
+            <span class="new-list-plus" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="newListInput"
+              class="new-list-input"
+              placeholder="New list"
+              aria-label="Create a new custom list"
+              maxlength="50"
+            />
+            <button
+              type="button"
+              class="color-dot-btn"
+              id="newListColorBtn"
+              aria-label="Choose list accent color"
+              title="Choose list color"
+            ></button>
+          </div>
+          <div class="color-popover hidden" id="newListColorPopover" role="radiogroup" aria-label="List accent colors"></div>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Main Task Area -->
+    <main class="main-area" id="mainArea">
+      <header class="main-header">
+        <div class="header-left">
+          <button type="button" class="icon-btn mobile-only" id="openSidebarBtn" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="header-titles">
+            <div class="header-title-row">
+              <span class="header-icon" id="headerIcon" aria-hidden="true"></span>
+              <h1 class="list-title" id="listTitle">My Day</h1>
+            </div>
+            <p class="list-subtitle" id="listSubtitle"></p>
+            <div class="progress-bar-wrap hidden" id="listProgressWrap">
+              <div class="progress-track">
+                <div class="progress-fill" id="listProgressFill"></div>
+              </div>
+              <span class="progress-label" id="listProgressLabel"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="sort-control">
+            <label for="sortSelect" class="sr-only">Sort tasks</label>
+            <select id="sortSelect" class="sort-select" aria-label="Sort tasks">
+              <option value="default">Sort: Default</option>
+              <option value="dueDate">Sort: Due date</option>
+              <option value="priority">Sort: Priority</option>
+              <option value="alpha">Sort: A–Z</option>
+            </select>
+          </div>
+          <button type="button" class="header-action-btn focus-trigger-btn" id="toggleFocusTimerBtn" title="Open Focus Pomodoro Timer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span id="focusHeaderLabel">Focus</span>
+          </button>
+          <div class="header-actions" id="headerActions"></div>
+        </div>
+      </header>
+
+      <!-- Floating / Docked Focus Pomodoro Timer -->
+      <section class="focus-bar hidden" id="focusBar" aria-label="Focus Pomodoro Timer">
+        <div class="focus-bar-left">
+          <div class="focus-modes" role="tablist" aria-label="Timer mode">
+            <button type="button" class="focus-mode-btn active" data-mode="focus">Focus 25m</button>
+            <button type="button" class="focus-mode-btn" data-mode="short">Break 5m</button>
+            <button type="button" class="focus-mode-btn" data-mode="long">Long 15m</button>
+          </div>
+          <div class="focus-task-name" id="focusTaskName">Ready to focus</div>
+        </div>
+        <div class="focus-bar-right">
+          <span class="focus-sessions-badge" id="focusSessionsBadge" title="Completed focus sessions today">0 sessions</span>
+          <span class="focus-clock" id="focusClock">25:00</span>
+          <button type="button" class="btn-primary focus-play-btn" id="focusStartPauseBtn">Start</button>
+          <button type="button" class="icon-btn" id="focusResetBtn" aria-label="Reset timer" title="Reset timer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="focusCloseBtn" aria-label="Close focus timer" title="Close timer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Daily Notes View (shown when Notes tab is active) -->
+      <section class="notes-view hidden" id="notesView" aria-label="Daily Notes">
+        <div class="notes-date-bar">
+          <div class="notes-date-nav">
+            <button type="button" class="icon-btn" id="notesPrevDayBtn" aria-label="Previous day" title="Previous day">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <label class="notes-date-picker-wrap">
+              <span class="notes-date-display" id="notesDateDisplay">Today</span>
+              <input type="date" id="notesDateInput" class="sr-date-input" aria-label="Select notes date" />
+            </label>
+            <button type="button" class="icon-btn" id="notesNextDayBtn" aria-label="Next day" title="Next day">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+          <button type="button" class="btn-secondary notes-today-btn" id="notesTodayBtn">Jump to Today</button>
+        </div>
+
+        <form class="daily-note-form" id="dailyNoteForm">
+          <textarea
+            id="dailyNoteInput"
+            class="daily-note-textarea"
+            rows="3"
+            placeholder="Write a daily note, reflection, or quick thought..."
+            aria-label="Write a daily note"
+          ></textarea>
+          <div class="daily-note-form-footer">
+            <span class="daily-note-hint">Saved automatically per date</span>
+            <button type="submit" class="btn-primary" id="addDailyNoteBtn">Add Note</button>
+          </div>
+        </form>
+
+        <div class="daily-notes-list" id="dailyNotesList"></div>
+      </section>
+
+      <!-- Task List Scroll Container -->
+      <section class="task-scroll-region" id="taskScrollRegion" aria-label="Tasks">
+        <ul class="task-list" id="activeTaskList"></ul>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="emptyState">
+          <div class="empty-illustration" id="emptyIllustration" aria-hidden="true"></div>
+          <p class="empty-title" id="emptyTitle">Focus on your day</p>
+          <p class="empty-desc" id="emptyDesc">Get things done with My Day, a list that refreshes every day.</p>
+        </div>
+
+        <!-- Collapsible Completed Section -->
+        <div class="completed-section hidden" id="completedSection">
+          <div class="completed-header-row">
+            <button
+              type="button"
+              class="completed-toggle"
+              id="completedToggleBtn"
+              aria-expanded="false"
+              aria-controls="completedTaskList"
+            >
+              <svg class="completed-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+              <span>Completed</span>
+              <span class="completed-count" id="completedCount">0</span>
+            </button>
+            <button type="button" class="clear-completed-btn" id="clearCompletedBtn" title="Remove completed tasks in this view">Clear completed</button>
+          </div>
+          <ul class="task-list completed-task-list hidden" id="completedTaskList"></ul>
+        </div>
+      </section>
+
+      <!-- Quick-Add Task Bar -->
+      <div class="quick-add-wrapper" id="quickAddWrapper">
+        <form class="quick-add-card" id="quickAddForm">
+          <div class="quick-add-main">
+            <span class="quick-add-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="quickAddInput"
+              class="quick-add-input"
+              placeholder="Add a task (N) — try #tag, !high, @today"
+              aria-label="Add a task"
+              autocomplete="off"
+            />
+          </div>
+          <div class="quick-add-options" id="quickAddOptions">
+            <div class="quick-add-chips">
+              <button
+                type="button"
+                class="option-chip"
+                id="quickMyDayBtn"
+                aria-pressed="false"
+                title="Add to My Day"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                </svg>
+                <span>My Day</span>
+              </button>
+
+              <label class="option-chip date-chip" id="quickDueDateLabel" title="Set due date">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span id="quickDueDateText">Due date</span>
+                <input type="date" id="quickDueDateInput" class="sr-date-input" aria-label="Set due date for new task" />
+              </label>
+
+              <button
+                type="button"
+                class="option-chip-clear hidden"
+                id="quickDueDateClear"
+                aria-label="Clear due date"
+                title="Clear due date"
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+
+              <select id="quickPrioritySelect" class="option-chip select-chip" aria-label="Set task priority">
+                <option value="none">Priority: None</option>
+                <option value="high">Priority: High</option>
+                <option value="medium">Priority: Medium</option>
+                <option value="low">Priority: Low</option>
+              </select>
+            </div>
+            <button type="submit" class="quick-add-submit" id="quickAddSubmitBtn">Add</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <!-- Right Slide-Out Detail Drawer -->
+    <aside class="detail-drawer" id="detailDrawer" aria-label="Task details" aria-hidden="true">
+      <div class="drawer-header">
+        <span class="drawer-header-label">Task details</span>
+        <div class="drawer-header-actions">
+          <button type="button" class="drawer-focus-btn" id="drawerFocusBtn" title="Focus on this task">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Focus</span>
+          </button>
+          <button type="button" class="icon-btn" id="closeDrawerBtn" aria-label="Close task details">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer-body" id="drawerBody">
+        <!-- Title & Status Card -->
+        <div class="drawer-card drawer-title-card">
+          <button type="button" class="task-checkbox" id="drawerTaskCheckbox" aria-label="Toggle task completion"></button>
+          <textarea
+            id="drawerTitleInput"
+            class="drawer-title-input"
+            rows="1"
+            aria-label="Task title"
+          ></textarea>
+          <button type="button" class="star-btn" id="drawerStarBtn" aria-label="Toggle importance"></button>
+        </div>
+
+        <!-- Subtasks (Steps) Card -->
+        <div class="drawer-card drawer-steps-card">
+          <div class="drawer-steps-progress hidden" id="drawerStepsProgress">
+            <div class="progress-track">
+              <div class="progress-fill" id="drawerStepsFill"></div>
+            </div>
+            <span class="progress-label" id="drawerStepsLabel"></span>
+          </div>
+          <ul class="steps-list" id="drawerStepsList"></ul>
+          <form class="add-step-form" id="addStepForm">
+            <span class="add-step-plus" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="addStepInput"
+              class="add-step-input"
+              placeholder="Add step"
+              aria-label="Add a subtask step"
+              autocomplete="off"
+            />
+            <button type="submit" class="add-step-btn hidden" id="addStepBtn">Add</button>
+          </form>
+        </div>
+
+        <!-- My Day, Due Date, Repeat & Priority Card -->
+        <div class="drawer-card drawer-meta-card">
+          <button type="button" class="drawer-action-row" id="drawerMyDayBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <span id="drawerMyDayLabel">Add to My Day</span>
+          </button>
+
+          <div class="drawer-divider"></div>
+
+          <div class="drawer-due-section">
+            <label class="drawer-action-row drawer-date-row" for="drawerDueDateInput">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span id="drawerDueDateLabel">Add due date</span>
+              <input type="date" id="drawerDueDateInput" class="drawer-date-picker" aria-label="Due date" />
+            </label>
+            <div class="drawer-date-presets">
+              <button type="button" class="preset-btn" data-preset="today">Today</button>
+              <button type="button" class="preset-btn" data-preset="tomorrow">Tomorrow</button>
+              <button type="button" class="preset-btn" data-preset="nextweek">Next week</button>
+              <button type="button" class="preset-btn preset-clear hidden" id="drawerClearDateBtn">Clear</button>
+            </div>
+          </div>
+
+          <div class="drawer-divider"></div>
+
+          <div class="drawer-select-row">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <label for="drawerRepeatSelect" class="drawer-select-label">Repeat</label>
+            <select id="drawerRepeatSelect" class="drawer-select">
+              <option value="none">Does not repeat</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+
+          <div class="drawer-divider"></div>
+
+          <div class="drawer-select-row">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+              <line x1="4" y1="22" x2="4" y2="15"></line>
+            </svg>
+            <label for="drawerPrioritySelect" class="drawer-select-label">Priority</label>
+            <select id="drawerPrioritySelect" class="drawer-select">
+              <option value="none">None</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+
+          <div class="drawer-divider"></div>
+
+          <div class="drawer-select-row">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <label for="drawerListSelect" class="drawer-select-label">List</label>
+            <select id="drawerListSelect" class="drawer-select"></select>
+          </div>
+        </div>
+
+        <!-- Tags Card -->
+        <div class="drawer-card drawer-tags-card">
+          <div class="drawer-notes-label">Tags</div>
+          <div class="drawer-tags-list" id="drawerTagsList"></div>
+          <form class="add-tag-form" id="addTagForm">
+            <input
+              type="text"
+              id="addTagInput"
+              class="add-tag-input"
+              placeholder="Add tag (e.g. work, design)..."
+              aria-label="Add tag"
+              maxlength="24"
+            />
+            <button type="submit" class="add-step-btn" id="addTagBtn">Add</button>
+          </form>
+        </div>
+
+        <!-- Notes Card -->
+        <div class="drawer-card drawer-notes-card">
+          <label for="drawerNotesInput" class="drawer-notes-label">Notes</label>
+          <textarea
+            id="drawerNotesInput"
+            class="drawer-notes-input"
+            placeholder="Add note..."
+            rows="4"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <span class="drawer-created-text" id="drawerCreatedText"></span>
+        <div class="drawer-footer-actions">
+          <button type="button" class="icon-btn" id="drawerCopyBtn" aria-label="Copy task as Markdown" title="Copy as Markdown">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="drawerDuplicateBtn" aria-label="Duplicate task" title="Duplicate task">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+          <button type="button" class="delete-task-btn" id="drawerDeleteBtn" aria-label="Delete task" title="Delete task">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- In-Page Modal (Rename / Color / Delete / Backup) -->
+  <div class="modal-overlay hidden" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modalTitle">Modal Title</h2>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Restore -->
+  <input type="file" id="importFileInput" accept="application/json,.json" class="hidden" />
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button type="button" class="toast-undo hidden" id="toastUndoBtn">Undo</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
